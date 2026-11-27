@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import { SITE, allTags, posts, tagUrl } from '../../lib/blog.js';
+
+const tags = allTags();
+---
+
+<Base title="Blog" description={`${SITE.description}. Written by hand, by Radu Brehar.`} current="blog">
+  <section class="page-head">
+    <div class="wrap narrow">
+      <p class="eyebrow">Blog</p>
+      <h1>Written by hand, <em>by a human</em>.</h1>
+      <p class="lede">
+        {SITE.description}. Every post is written on paper and published as the handwriting itself, with a typed
+        transcript for searching, copying and screen readers.
+      </p>
+      {
+        tags.length > 0 && (
+          <p class="tag-list">
+            {tags.map((tag) => (
+              <a class="tag" href={tagUrl(tag.slug)}>
+                {tag.name}
+              </a>
+            ))}
+          </p>
+        )
+      }
+    </div>
+  </section>
+  <section class="post-list">
+    <div class="wrap narrow">
+      {posts.length === 0 ? <p class="empty">Nothing has been published here yet.</p> : posts.map((post) => <PostCard post={post} headingLevel={2} />)}
+    </div>
+  </section>
+</Base>

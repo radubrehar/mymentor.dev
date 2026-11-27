@@ -1,0 +1,14 @@
+{
+  // The whole site is static files, served by Cloudflare from dist/.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mymentor-dev",
+  "compatibility_date": "2026-11-25",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [{ "pattern": "mymentor.dev", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

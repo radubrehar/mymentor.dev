@@ -1,0 +1,88 @@
+name: Deploy
+
+# Builds the site and deploys it to Cloudflare (mymentor.dev).
+#
+# The blog's posts are written by hand and published as data by the manuscris
+# repository; the build brings that data in (scripts/fetch-blog.mjs). This
+# runs on every push, and also checks every 15 minutes whether the data has a
+# new version: when it does, it records it in blog.lock.json and deploys. The
+# manuscris repository can also send `manuscris-content` to skip the wait.
+
+on:
+  push:
+    branches: [master]
+  repository_dispatch:
+    types: [manuscris-content]
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+# One run at a time, in order: two runs must not commit over each other.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  ASTRO_TELEMETRY_DISABLED: "1"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      # The branch as it is now, not the commit the run was started at.
+      - uses: actions/checkout@v5
+        with:
+          ref: master
+
+      # On a schedule or an event from manuscris, deploy only when the
+      # published posts have a new version.
+      - name: Has the blog changed?
+        id: check
+        run: |
+          source=$(jq -r .source blog.lock.json)
+          version=$(curl -fsS --retry 3 "$source/content.json" | jq -er .version)
+          recorded=$(jq -r .version blog.lock.json)
+          echo "Published: $version. Recorded: $recorded."
+          if [ "$version" != "$recorded" ]; then
+            jq --arg version "$version" '.version = $version' blog.lock.json > blog.lock.tmp
+            mv blog.lock.tmp blog.lock.json
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+          fi
+          case "$GITHUB_EVENT_NAME" in
+            push|workflow_dispatch) echo "deploy=true" >> "$GITHUB_OUTPUT" ;;
+            *) [ "$version" != "$recorded" ] && echo "deploy=true" >> "$GITHUB_OUTPUT" || true ;;
+          esac
+
+      - uses: actions/setup-node@v5
+        if: steps.check.outputs.deploy == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Build
+        if: steps.check.outputs.deploy == 'true'
+        run: |
+          npm ci
+          npm run build
+
+      - name: Deploy
+        if: steps.check.outputs.deploy == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy
+
+      # After the deploy, so a failed deploy is tried again on the next run.
+      - name: Record the blog version
+        if: steps.check.outputs.deploy == 'true' && steps.check.outputs.changed == 'true'
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Blog: posts at version $VERSION" blog.lock.json
+          git push origin HEAD:master || { git pull --rebase origin master && git push origin HEAD:master; }

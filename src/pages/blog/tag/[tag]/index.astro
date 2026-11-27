@@ -1,0 +1,27 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import PostCard from '../../../../components/PostCard.astro';
+import { allTags } from '../../../../lib/blog.js';
+
+export function getStaticPaths() {
+  return allTags().map((tag) => ({ params: { tag: tag.slug }, props: { tag } }));
+}
+
+const { tag } = Astro.props;
+const count = tag.posts.length === 1 ? 'one post' : `${tag.posts.length} posts`;
+---
+
+<Base title={`Tag: ${tag.name}`} description={`Posts tagged “${tag.name}” on the mymentor.dev blog.`} current="blog">
+  <section class="page-head">
+    <div class="wrap narrow">
+      <p class="eyebrow"><a href="/blog/">Blog</a> · Tag</p>
+      <h1>{tag.name}</h1>
+      <p class="lede">{count}</p>
+    </div>
+  </section>
+  <section class="post-list">
+    <div class="wrap narrow">
+      {tag.posts.map((post) => <PostCard post={post} headingLevel={2} />)}
+    </div>
+  </section>
+</Base>

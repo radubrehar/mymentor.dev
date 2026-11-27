@@ -1,0 +1,24 @@
+---
+import Logo from './Logo.astro';
+import { SITE } from '../lib/blog.js';
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="brand" href="/">
+        <Logo size={26} class="brand-mark" />
+        <span>mymentor<span class="brand-tld">.dev</span></span>
+      </a>
+      <p class="footer-tagline">{SITE.description}.</p>
+    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/blog/">Blog</a>
+      <a href="/blog/rss.xml">RSS</a>
+      <a href={SITE.codementor}>Codementor</a>
+    </nav>
+  </div>
+  <div class="wrap footer-base">
+    <p>© {new Date().getFullYear()} {SITE.author}. The blog is written by hand; the text beside it is a transcript.</p>
+  </div>
+</footer>

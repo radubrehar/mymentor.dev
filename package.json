@@ -1,27 +1,24 @@
 {
   "name": "mymentor-dev",
-  "version": "0.1.0",
   "private": true,
+  "type": "module",
+  "description": "mymentor.dev: Radu Brehar's mentoring page, and the handwritten blog at /blog.",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
-    "dev": "next dev --port 1235",
-    "build": "next build && next export",
-    "start": "next start"
+    "dev": "node scripts/fetch-blog.mjs && astro dev",
+    "build": "node scripts/fetch-blog.mjs && astro build && node scripts/redirects.mjs",
+    "blog:fetch": "node scripts/fetch-blog.mjs",
+    "preview": "wrangler dev",
+    "deploy": "wrangler deploy"
   },
   "dependencies": {
-    "@emotion/styled": "^10.0.27",
-    "@rebass/preset": "^4.0.5",
-    "@types/rebass": "^4.0.7",
-    "emotion-theming": "^10.0.27",
-    "next": "10.0.0",
-    "normalize.css": "^8.0.1",
-    "react": "17.0.1",
-    "react-dom": "17.0.1",
-    "rebass": "^4.0.7"
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/newsreader": "^5.3.0",
+    "astro": "^7.4.13"
   },
   "devDependencies": {
-    "@types/node": "^14.14.6",
-    "@types/react": "^16.9.55",
-    "sass": "^1.28.0",
-    "typescript": "^4.0.5"
+    "wrangler": "^4.169.0"
   }
 }

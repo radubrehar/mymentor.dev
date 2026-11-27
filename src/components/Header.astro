@@ -1,0 +1,20 @@
+---
+import Logo from './Logo.astro';
+import { SITE } from '../lib/blog.js';
+
+const { current = '' } = Astro.props;
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="mymentor.dev, home">
+      <Logo size={30} class="brand-mark" />
+      <span>mymentor<span class="brand-tld">.dev</span></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="/blog/" aria-current={current === 'blog' ? 'page' : undefined}>Blog</a>
+      <a href="/#reviews">Reviews</a>
+      <a class="btn btn-small" href={SITE.codementor}>Book a session</a>
+    </nav>
+  </div>
+</header>

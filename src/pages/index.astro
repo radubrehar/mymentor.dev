@@ -1,0 +1,146 @@
+---
+import Base from '../layouts/Base.astro';
+import PostCard from '../components/PostCard.astro';
+import { SITE, posts } from '../lib/blog.js';
+
+// What people wrote after their sessions on Codementor.
+const quotes = [
+  'Radu is a great mentor, very knowledgable and knows how to write good clean code and is a good teacher',
+  'Radu is a seasoned developer with tips and techniques that could only be learned in the trenches. I learned a lot just watching him work and think through various scenarios. I came with him with a checklist and we got through many of the items quickly and efficiently.',
+  'Radu was super helpful. He explained everything very clearly, understood the problem in depth before even starting to code. Offered lots of tips and tricks as well. I have no hesitation in recommending Radu as a mentor.',
+  'Yet another great session with Radu about prototype inheritance, functional programming and idiomatic JS patterns for extending objects. We also debugged a tricky babel compiling issue.',
+  'Radu is fantastic mentor. Very Knowledgeable. He is able to explain what he is doing, in detail, and in an easy to understand way. Highly Recommended!',
+  'Radu was amazing!! He was super quick solving issues I was having with my project and was able to clearly explain everything as he went along :)',
+  'Excellent communicator and understood my code immediately. React HTML and CSS expert. Will definitely be using Radu for help again.',
+  'Radu is bright, persistent, and a well-rounded developer. He knows both the front and backend; moreover, he can definitely find his way around a Unix machine with ease. Amazing! I definitely recommend him.',
+  'Radu is a very good teacher and mentor. He has a lot of patience, and can explain what he is doing, whilst he is doing it. Highly recommended.',
+  'Radu is great, very helpful and friendly. Great mentor for sure. I appreciate his help very much',
+  'Radu was friendly, efficient, and extremely knowledgeable. Definitely recommend him!',
+  'Outstanding Mentor! Great instructor and communicator. Very patient, with a high degree of technical knowledge as well. Highly recommended.',
+  'Radu helped me understand React Native and React Navigation. He is an excellent mentor, very patient and very capable. Highly recommend.',
+];
+
+const latest = posts.slice(0, 3);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url: `${SITE.origin}/`,
+  mainEntity: {
+    '@type': 'Person',
+    name: SITE.author,
+    jobTitle: 'Software developer and mentor',
+    image: `${SITE.origin}/radu.jpg`,
+    url: `${SITE.origin}/`,
+    sameAs: [SITE.codementor, 'https://github.com/radubrehar'],
+  },
+};
+---
+
+<Base description="Radu Brehar mentors people who are learning to code: 400+ sessions, every one rated five stars." jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <p class="eyebrow">Your developer mentor</p>
+        <h1>Hi! I'm here to help you <em>learn to code</em>.</h1>
+        <p class="lede">
+          My name is Radu Brehar and I'm ready to <strong>help you become a developer</strong> by mentoring you along the
+          way, while sharing my 12+ years of experience.
+        </p>
+        <div class="actions">
+          <a class="btn" href={SITE.codementor}>Book a session <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="/blog/">Read the blog</a>
+        </div>
+      </div>
+      <figure class="portrait">
+        <div class="portrait-frame">
+          <img src="/radu.jpg" width="460" height="460" alt="Radu Brehar" fetchpriority="high" />
+        </div>
+        <figcaption class="portrait-badge">
+          <span class="stars" aria-label="Five stars">★★★★★</span>
+          <span><b>400+</b> sessions</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="In numbers">
+    <div class="wrap stats-grid">
+      <div class="stat">
+        <b>400+</b>
+        <span>mentoring sessions on Codementor</span>
+      </div>
+      <div class="stat">
+        <b>5<span class="stat-star" aria-hidden="true">★</span></b>
+        <span>every single one rated five stars</span>
+      </div>
+      <div class="stat">
+        <b>12+</b>
+        <span>years of experience as a developer</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="statement">
+    <div class="wrap narrow">
+      <p>It's my passion seeing people grow as developers and helping them <em>achieve more</em>.</p>
+    </div>
+  </section>
+
+  <section class="reviews" id="reviews">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow">Reviews</p>
+        <h2>What people say after a session</h2>
+        <p>
+          I've had <a href={SITE.codementor}>400+ mentoring sessions</a> with various people of different skill levels. Here's
+          what some of them are saying:
+        </p>
+      </header>
+      <ul class="quotes">
+        {
+          quotes.map((quote) => (
+            <li class="quote">
+              <span class="stars" aria-hidden="true">★★★★★</span>
+              <blockquote>
+                <p>{quote}</p>
+              </blockquote>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="more"><a href={SITE.codementor}>Read all the reviews on Codementor <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  {
+    latest.length > 0 && (
+      <section class="from-blog">
+        <div class="wrap">
+          <header class="section-head section-head-row">
+            <div>
+              <p class="eyebrow">From the blog</p>
+              <h2>Written by hand, by a human</h2>
+            </div>
+            <a class="link-arrow" href="/blog/">All posts <span aria-hidden="true">→</span></a>
+          </header>
+          <div class="cards">
+            {latest.map((post) => (
+              <PostCard post={post} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="cta">
+    <div class="wrap">
+      <div class="cta-box">
+        <h2>Let's learn together.</h2>
+        <p>Book a mentoring session with me on Codementor.</p>
+        <a class="btn btn-light" href={SITE.codementor}>Book a session <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+</Base>

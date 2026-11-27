@@ -1,0 +1,39 @@
+---
+/** A post in a list: its handwritten title on a strip of paper, then the words. */
+import { formatDate, imageUrl, postUrl } from '../lib/blog.js';
+
+const { post, headingLevel = 3 } = Astro.props;
+const Heading = `h${headingLevel}`;
+---
+
+<article class="post-card">
+  <a class="post-card-link" href={postUrl(post.slug)}>
+    <div class="post-card-paper" aria-hidden="true">
+      {
+        post.titleImage ? (
+          <img
+            class="ink"
+            src={imageUrl(post.titleImage.file)}
+            width={post.titleImage.width}
+            height={post.titleImage.height}
+            style={`--w:${post.titleImage.width}`}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <span class="post-card-typed">{post.title}</span>
+        )
+      }
+    </div>
+    <div class="post-card-body">
+      <p class="meta">
+        <time datetime={post.date}>{formatDate(post.date)}</time>
+        {post.tags.length > 0 && <span> · {post.tags.map((tag) => tag.name).join(', ')}</span>}
+      </p>
+      <Heading class="post-card-title">{post.title}</Heading>
+      {post.summary && <p class="post-card-summary">{post.summary}</p>}
+      <span class="post-card-more">Read the post <span aria-hidden="true">→</span></span>
+    </div>
+  </a>
+</article>

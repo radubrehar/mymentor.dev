@@ -1,0 +1,213 @@
+---
+/**
+ * A post: the handwritten pages, and the same words as text.
+ *
+ * The two radio buttons come first so that sibling selectors switch the view
+ * with no script. The transcript is always in the page; in handwriting view
+ * it is only moved out of sight, for screen readers and search engines.
+ */
+import Base from '../../../layouts/Base.astro';
+import { SITE, excerpt, formatDate, imageUrl, pageAlt, postUrl, posts, tagUrl } from '../../../lib/blog.js';
+
+export function getStaticPaths() {
+  return posts.map((post, index) => ({
+    params: { slug: post.slug },
+    props: { post, newer: posts[index - 1] ?? null, older: posts[index + 1] ?? null },
+  }));
+}
+
+const { post, newer, older } = Astro.props;
+const total = post.pages.length;
+const written = post.pages.filter((page) => page.html);
+const absolute = `${SITE.origin}${postUrl(post.slug)}`;
+const modified = (post.updatedAt ?? '').slice(0, 10) > post.date ? post.updatedAt : post.date;
+const first = post.pages[0];
+const preview = first
+  ? { src: imageUrl(first.file), width: first.width, height: first.height, alt: pageAlt(first, total) }
+  : post.titleImage
+    ? { src: imageUrl(post.titleImage.file), width: post.titleImage.width, height: post.titleImage.height, alt: post.title }
+    : undefined;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.title,
+  url: absolute,
+  mainEntityOfPage: absolute,
+  datePublished: post.date,
+  dateModified: modified,
+  inLanguage: 'en',
+  author: { '@type': 'Person', name: SITE.author, url: `${SITE.origin}/` },
+  ...(post.tags.length ? { keywords: post.tags.map((tag) => tag.name).join(', ') } : {}),
+  ...(post.pages.length ? { image: post.pages.map((page) => `${SITE.origin}${imageUrl(page.file)}`) } : {}),
+  isPartOf: { '@type': 'Blog', name: 'mymentor.dev blog', url: `${SITE.origin}/blog/` },
+  articleBody: post.text,
+};
+---
+
+<Base
+  title={post.title}
+  description={excerpt(post.text || post.summary)}
+  type="article"
+  image={preview}
+  article={{ published: post.date, modified, tags: post.tags.map((tag) => tag.name) }}
+  jsonLd={jsonLd}
+  current="blog"
+>
+  <article class="post">
+    <input class="sr-only" type="radio" name="view" id="view-hand" checked />
+    <input class="sr-only" type="radio" name="view" id="view-text" />
+    <script is:inline>
+      // The reader's choice between the handwriting and the text: remembered
+      // on this device, and written into the address (#handwriting or #text)
+      // so a link can open in either. An address that names a view decides
+      // for that page only.
+      (function () {
+        var hand = document.getElementById('view-hand');
+        var text = document.getElementById('view-text');
+        function asked() {
+          if (location.hash === '#text') return 'text';
+          if (location.hash === '#handwriting') return 'hand';
+          return null;
+        }
+        function remembered() {
+          try {
+            var saved = localStorage.getItem('mymentor-view');
+            return saved === 'text' || saved === 'hand' ? saved : null;
+          } catch (e) {
+            return null;
+          }
+        }
+        function apply() {
+          ((asked() || remembered()) === 'text' ? text : hand).checked = true;
+        }
+        function chosen() {
+          var mode = text.checked ? 'text' : 'hand';
+          try {
+            localStorage.setItem('mymentor-view', mode);
+          } catch (e) {}
+          try {
+            history.replaceState(null, '', location.pathname + location.search + (mode === 'text' ? '#text' : '#handwriting'));
+          } catch (e) {}
+        }
+        hand.addEventListener('change', chosen);
+        text.addEventListener('change', chosen);
+        window.addEventListener('hashchange', function () {
+          if (asked()) apply();
+        });
+        apply();
+      })();
+    </script>
+
+    <div class="post-top wrap">
+      <a class="back" href="/blog/"><span aria-hidden="true">←</span> All posts</a>
+      <div class="switch" role="group" aria-label="Reading mode">
+        <label for="view-hand">Handwriting</label>
+        <label for="view-text">Text</label>
+      </div>
+    </div>
+
+    <header class="post-head wrap">
+      <p class="meta">
+        <time datetime={post.date}>{formatDate(post.date)}</time>
+        {
+          post.tags.map((tag) => (
+            <>
+              {' · '}
+              <a href={tagUrl(tag.slug)}>{tag.name}</a>
+            </>
+          ))
+        }
+      </p>
+      <h1 class:list={['post-title', { 'has-hand': post.titleImage }]}>{post.title}</h1>
+      {
+        post.titleImage && (
+          <p class="hand-title" aria-hidden="true">
+            <img
+              class="ink"
+              src={imageUrl(post.titleImage.file)}
+              width={post.titleImage.width}
+              height={post.titleImage.height}
+              style={`--w:${post.titleImage.width}`}
+              alt={post.title}
+              decoding="async"
+            />
+          </p>
+        )
+      }
+    </header>
+
+    <div class="sheets wrap">
+      {
+        post.pages.map((page, index) => (
+          <>
+            <figure class="sheet">
+              <div class="writing">
+                {page.ruling && (
+                  <div class="ruling" style={`--l:${page.ruling.left}%;--r:${page.ruling.right}%`} aria-hidden="true">
+                    {page.ruling.lines.map((y) => (
+                      <i style={`--y:${y}%`} />
+                    ))}
+                  </div>
+                )}
+                <img
+                  class="ink"
+                  src={imageUrl(page.file)}
+                  width={page.width}
+                  height={page.height}
+                  alt={pageAlt(page, total)}
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
+              </div>
+            </figure>
+            {total > 1 && (
+              <p class="folio" aria-hidden="true">
+                {page.number} / {total}
+              </p>
+            )}
+          </>
+        ))
+      }
+    </div>
+
+    <section class="transcript wrap" aria-label="Transcript">
+      <p class="transcript-note">
+        {
+          post.verified
+            ? 'Transcript checked by the author.'
+            : 'Automatic transcript of the handwriting. It may contain mistakes; the handwritten page is the original.'
+        }
+      </p>
+      <div class="prose">
+        {
+          written.map((page, index) => (
+            <>
+              {index > 0 && <p class="page-mark">page {page.number}</p>}
+              <Fragment set:html={page.html} />
+            </>
+          ))
+        }
+      </div>
+    </section>
+
+    {
+      (newer || older) && (
+        <nav class="neighbours wrap" aria-label="More posts">
+          {newer && (
+            <a class="newer" href={postUrl(newer.slug)}>
+              <span class="caps">← Newer</span>
+              {newer.title}
+            </a>
+          )}
+          {older && (
+            <a class="older" href={postUrl(older.slug)}>
+              <span class="caps">Older →</span>
+              {older.title}
+            </a>
+          )}
+        </nav>
+      )
+    }
+  </article>
+</Base>

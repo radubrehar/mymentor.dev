@@ -227,6 +227,21 @@ em {
   box-shadow: none;
 }
 
+/* A button-shaped placeholder for something that is not there yet. */
+.btn-placeholder {
+  background: transparent;
+  color: var(--muted);
+  border: 1px dashed var(--faint);
+  box-shadow: none;
+  font-weight: 500;
+  cursor: default;
+}
+
+.btn-placeholder:hover {
+  transform: none;
+  box-shadow: none;
+}
+
 .btn-small {
   padding: 0.55rem 1rem;
   font-size: 0.92rem;

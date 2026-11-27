@@ -10,6 +10,7 @@ export const SITE = {
   name: 'mymentor.dev',
   author: 'Radu Brehar',
   description: 'Helping you be a better developer and human',
+  // Where the reviews come from; sessions are no longer booked there.
   codementor: 'https://www.codementor.io/@radubrehar',
 };
 
